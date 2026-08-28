@@ -1,0 +1,589 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id             String   @id
+  name           String
+  slug           String   @unique
+  legalName      String?
+  licenseNumber  String?
+  logo           String?
+  address        String?
+  city           String?
+  province       String?
+  phone          String?
+  email          String?
+  website        String?
+  bankName       String?
+  bankAccount    String?
+  bankHolder     String?
+  instagram      String?
+  facebook       String?
+  tiktok         String?
+  whatsapp       String?
+  primaryColor   String   @default("#0E3B34")
+  secondaryColor String   @default("#C9A96E")
+  plan           String   @default("growth")
+  status         String   @default("active")
+  maxBranches    Int      @default(5)
+  maxAgents      Int      @default(200)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users              User[]
+  branches           Branch[]
+  agents             Agent[]
+  packages           Package[]
+  leadSources        LeadSource[]
+  leads              Lead[]
+  leadActivities     LeadActivity[]
+  leadTasks          LeadTask[]
+  jamaah             Jamaah[]
+  bookings           Booking[]
+  invoices           Invoice[]
+  payments           Payment[]
+  collections        AgentCollection[]
+  deposits           AgentDeposit[]
+  commissions        Commission[]
+  settlements        CommissionSettlement[]
+  campaigns          Campaign[]
+  contents           MarketingContent[]
+  referrals          ReferralLink[]
+  referralVisits     ReferralVisit[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+  settings           Setting[]
+  salesTargets       SalesTarget[]
+  pipelineStages     PipelineStage[]
+}
+
+model User {
+  id           String    @id
+  tenantId     String?
+  tenant       Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String
+  branchId     String?
+  agentId      String?
+  avatar       String?
+  phone        String?
+  status       String    @default("active")
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  managedBranches Branch[]
+  auditLogs       AuditLog[]
+  notifications   Notification[]
+
+  @@index([tenantId, role])
+}
+
+model Branch {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  code      String
+  address   String?
+  province  String?
+  city      String?
+  lat       Float?
+  lng       Float?
+  managerId String?
+  manager   User?    @relation(fields: [managerId], references: [id])
+  phone     String?
+  email     String?
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agents       Agent[]
+  leads        Lead[]
+  bookings     Booking[]
+  jamaah       Jamaah[]
+  salesTargets SalesTarget[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Agent {
+  id            String    @id
+  tenantId      String
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId        String?   @unique
+  agentCode     String
+  name          String
+  slug          String
+  photo         String?
+  nik           String?
+  phone         String?
+  whatsapp      String?
+  email         String?
+  address       String?
+  province      String?
+  city          String?
+  district      String?
+  lat           Float?
+  lng           Float?
+  branchId      String?
+  branch        Branch?   @relation(fields: [branchId], references: [id])
+  parentAgentId String?
+  joinedAt      DateTime  @default(now())
+  status        String    @default("active")
+  tier          String    @default("starter")
+  salesTarget   Int       @default(0)
+  bio           String?
+  bankName      String?
+  bankAccount   String?
+  bankHolder    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  leads        Lead[]
+  bookings     Booking[]
+  jamaah       Jamaah[]
+  collections  AgentCollection[]
+  deposits     AgentDeposit[]
+  commissions  Commission[]
+  settlements  CommissionSettlement[]
+  referrals    ReferralLink[]
+  salesTargets SalesTarget[]
+
+  @@unique([tenantId, agentCode])
+  @@unique([tenantId, slug])
+  @@index([tenantId, status])
+  @@index([branchId])
+}
+
+model Package {
+  id              String    @id
+  tenantId        String
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  code            String
+  category        String    @default("reguler")
+  image           String?
+  description     String?
+  price           Int
+  departureDate   DateTime?
+  returnDate      DateTime?
+  duration        Int
+  departureCity   String?
+  airline         String?
+  hotelMadinah    String?
+  hotelMakkah     String?
+  itinerary       String?
+  quota           Int       @default(45)
+  bookedSeats     Int       @default(0)
+  commission      Int       @default(0)
+  promo           String?
+  status          String    @default("published")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  leads    Lead[]
+  bookings Booking[]
+  campaigns Campaign[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+}
+
+model PipelineStage {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  key      String
+  label    String
+  sort     Int
+  color    String @default("#527C91")
+
+  @@unique([tenantId, key])
+}
+
+model LeadSource {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  slug      String
+  createdAt DateTime @default(now())
+
+  leads Lead[]
+
+  @@unique([tenantId, slug])
+}
+
+model Lead {
+  id              String    @id
+  tenantId        String
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  phone           String
+  whatsapp        String?
+  email           String?
+  city            String?
+  province        String?
+  packageId       String?
+  package         Package?  @relation(fields: [packageId], references: [id])
+  budget          Int?
+  targetDeparture String?
+  sourceId        String?
+  source          LeadSource? @relation(fields: [sourceId], references: [id])
+  agentId         String?
+  agent           Agent?    @relation(fields: [agentId], references: [id])
+  branchId        String?
+  branch          Branch?   @relation(fields: [branchId], references: [id])
+  status          String    @default("new_lead")
+  notes           String?
+  lastContactAt   DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  activities LeadActivity[]
+  tasks      LeadTask[]
+  bookings   Booking[]
+
+  @@index([tenantId, status])
+  @@index([agentId])
+  @@index([branchId])
+}
+
+model LeadActivity {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  note      String?
+  userName  String?
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model LeadTask {
+  id          String    @id
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  title       String
+  type        String    @default("follow_up")
+  dueAt       DateTime
+  status      String    @default("open")
+  note        String?
+  createdAt   DateTime  @default(now())
+
+  @@index([tenantId, status, dueAt])
+}
+
+model Jamaah {
+  id               String    @id
+  tenantId         String
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  fullName         String
+  nik              String?
+  passport         String?
+  birthPlace       String?
+  birthDate        DateTime?
+  gender           String?
+  address          String?
+  city             String?
+  province         String?
+  phone            String?
+  email            String?
+  emergencyName    String?
+  emergencyPhone   String?
+  agentId          String?
+  agent            Agent?    @relation(fields: [agentId], references: [id])
+  branchId         String?
+  branch           Branch?   @relation(fields: [branchId], references: [id])
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  bookings Booking[]
+
+  @@index([tenantId])
+  @@index([agentId])
+}
+
+model Booking {
+  id              String   @id
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bookingCode     String
+  leadId          String?
+  lead            Lead?    @relation(fields: [leadId], references: [id])
+  jamaahId        String
+  jamaah          Jamaah   @relation(fields: [jamaahId], references: [id])
+  packageId       String
+  package         Package  @relation(fields: [packageId], references: [id])
+  agentId         String?
+  agent           Agent?   @relation(fields: [agentId], references: [id])
+  branchId        String?
+  branch          Branch?  @relation(fields: [branchId], references: [id])
+  price           Int
+  discount        Int      @default(0)
+  commission      Int      @default(0)
+  paymentStatus   String   @default("unpaid")
+  bookingDate     DateTime @default(now())
+  status          String   @default("active")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  invoices    Invoice[]
+  commissions Commission[]
+
+  @@unique([tenantId, bookingCode])
+  @@index([tenantId, paymentStatus])
+}
+
+model Invoice {
+  id           String    @id
+  tenantId     String
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoiceNo    String
+  bookingId    String
+  booking      Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  total        Int
+  paidAmount   Int       @default(0)
+  dueDate      DateTime?
+  status       String    @default("unpaid")
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@unique([tenantId, invoiceNo])
+  @@index([tenantId, status])
+}
+
+model InvoiceItem {
+  id          String  @id
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  label       String
+  amount      Int
+  dueDate     DateTime?
+  status      String  @default("unpaid")
+  sort        Int     @default(0)
+}
+
+model Payment {
+  id            String    @id
+  tenantId      String
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoiceId     String
+  invoice       Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount        Int
+  method        String
+  status        String    @default("pending")
+  paidAt        DateTime?
+  evidence      String?
+  notes         String?
+  receivedBy    String?
+  verifiedBy    String?
+  createdAt     DateTime  @default(now())
+
+  collections AgentCollection[]
+
+  @@index([tenantId, status])
+}
+
+model AgentCollection {
+  id            String    @id
+  tenantId      String
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agentId       String
+  agent         Agent     @relation(fields: [agentId], references: [id])
+  paymentId     String?
+  payment       Payment?  @relation(fields: [paymentId], references: [id])
+  amount        Int
+  collectedAt   DateTime  @default(now())
+  status        String    @default("received_by_agent")
+  notes         String?
+  depositId     String?
+  deposit       AgentDeposit? @relation(fields: [depositId], references: [id])
+  createdAt     DateTime  @default(now())
+
+  @@index([tenantId, status])
+  @@index([agentId])
+}
+
+model AgentDeposit {
+  id          String    @id
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agentId     String
+  agent       Agent     @relation(fields: [agentId], references: [id])
+  amount      Int
+  bank        String?
+  depositedAt DateTime  @default(now())
+  evidence    String?
+  status      String    @default("pending")
+  verifiedBy  String?
+  verifiedAt  DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+
+  collections AgentCollection[]
+
+  @@index([tenantId, status])
+}
+
+model Commission {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id])
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  amount    Int
+  status    String   @default("estimated")
+  note      String?
+  createdAt DateTime @default(now())
+  paidAt    DateTime?
+
+  @@index([tenantId, agentId, status])
+}
+
+model CommissionSettlement {
+  id          String    @id
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agentId     String
+  agent       Agent     @relation(fields: [agentId], references: [id])
+  period      String
+  amount      Int
+  bank        String?
+  settledAt   DateTime  @default(now())
+  evidence    String?
+  status      String    @default("paid")
+  notes       String?
+  createdAt   DateTime  @default(now())
+}
+
+model Campaign {
+  id          String    @id
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name        String
+  packageId   String?
+  package     Package?  @relation(fields: [packageId], references: [id])
+  startAt     DateTime?
+  endAt       DateTime?
+  status      String    @default("active")
+  description String?
+  createdAt   DateTime  @default(now())
+}
+
+model MarketingContent {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title     String
+  type      String
+  body      String?
+  image     String?
+  caption   String?
+  createdAt DateTime @default(now())
+}
+
+model ReferralLink {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  code      String
+  clicks    Int      @default(0)
+  visitors  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  visits ReferralVisit[]
+
+  @@unique([tenantId, code])
+}
+
+model ReferralVisit {
+  id         String   @id
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  referralId String
+  referral   ReferralLink @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  title     String
+  body      String
+  type      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model Setting {
+  id       String @id @default(cuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  key      String
+  value    String
+
+  @@unique([tenantId, key])
+}
+
+model SalesTarget {
+  id        String   @id
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  scope     String
+  branchId  String?
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  agentId   String?
+  agent     Agent?   @relation(fields: [agentId], references: [id])
+  period    String
+  leads     Int      @default(0)
+  bookings  Int      @default(0)
+  jamaah    Int      @default(0)
+  revenue   Int      @default(0)
+  createdAt DateTime @default(now())
+}
