@@ -10,35 +10,38 @@ import { EmptyState } from "./empty-state";
 import { Input, Select } from "./input";
 import { Modal } from "./modal";
 
-export type Column<T> = {
+export type Column = {
   key: string;
   header: string;
   align?: "left" | "right" | "center";
-  render?: (row: T, index: number) => React.ReactNode;
-  exportValue?: (row: T) => string | number;
 };
 
-export function DataTable<T extends { id: string }>({
+export type TableRow = {
+  id: string;
+  href?: string;
+  editHref?: string;
+  filter?: Record<string, string>;
+  search?: string;
+  cells: Record<string, React.ReactNode>;
+};
+
+export function DataTable({
   rows,
   columns,
   searchPlaceholder = "Cari…",
   filters,
   onDelete,
-  viewHref,
-  editHref,
   emptyTitle = "Belum ada data",
   emptyHint = "Mulai dengan menambahkan data pertama.",
   emptyActionHref,
   emptyActionLabel,
   extraActions,
 }: {
-  rows: T[];
-  columns: Column<T>[];
+  rows: TableRow[];
+  columns: Column[];
   searchPlaceholder?: string;
   filters?: { key: string; label: string; options: { value: string; label: string }[] }[];
   onDelete?: (id: string) => Promise<void> | void;
-  viewHref?: (row: T) => string;
-  editHref?: (row: T) => string;
   emptyTitle?: string;
   emptyHint?: string;
   emptyActionHref?: string;
@@ -49,7 +52,7 @@ export function DataTable<T extends { id: string }>({
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [filterState, setFilterState] = useState<Record<string, string>>({});
-  const [pendingDelete, setPendingDelete] = useState<T | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<TableRow | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
 
@@ -57,10 +60,10 @@ export function DataTable<T extends { id: string }>({
     const query = q.toLowerCase().trim();
     return rows.filter((row) => {
       for (const [k, v] of Object.entries(filterState)) {
-        if (v && String((row as Record<string, unknown>)[k] ?? "") !== v) return false;
+        if (v && (row.filter?.[k] ?? "") !== v) return false;
       }
       if (!query) return true;
-      return JSON.stringify(row).toLowerCase().includes(query);
+      return (row.search ?? "").toLowerCase().includes(query);
     });
   }, [rows, q, filterState]);
 
@@ -71,10 +74,8 @@ export function DataTable<T extends { id: string }>({
     const headers = ["No", ...columns.map((c) => c.header), "ID"];
     const lines = filtered.map((row, i) => {
       const cells = columns.map((c) => {
-        const val = c.exportValue
-          ? c.exportValue(row)
-          : String((row as Record<string, unknown>)[c.key] ?? "");
-        return `"${String(val).replaceAll('"', '""')}"`;
+        const raw = row.filter?.[c.key] ?? row.search ?? "";
+        return `"${String(raw).replaceAll('"', '""')}"`;
       });
       return [i + 1, ...cells, row.id].join(",");
     });
@@ -163,20 +164,26 @@ export function DataTable<T extends { id: string }>({
                         c.align === "center" && "text-center"
                       )}
                     >
-                      {c.render
-                        ? c.render(row, page * size + i)
-                        : String((row as Record<string, unknown>)[c.key] ?? "—")}
+                      {row.cells[c.key] ?? "—"}
                     </td>
                   ))}
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      {viewHref ? (
-                        <Link href={viewHref(row)} className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-line" title="Lihat">
+                      {row.href ? (
+                        <Link
+                          href={row.href}
+                          className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-line"
+                          title="Lihat"
+                        >
                           <Eye className="h-4 w-4" />
                         </Link>
                       ) : null}
-                      {editHref ? (
-                        <Link href={editHref(row)} className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-line" title="Ubah">
+                      {row.editHref ? (
+                        <Link
+                          href={row.editHref}
+                          className="grid h-8 w-8 place-items-center rounded-[10px] hover:bg-line"
+                          title="Ubah"
+                        >
                           <Pencil className="h-4 w-4" />
                         </Link>
                       ) : null}

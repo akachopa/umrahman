@@ -24,23 +24,37 @@ export default async function PackagesPage() {
         subtitle="Katalog resmi yang bisa dibagikan agen."
         actions={
           session.role !== "agent" ? (
-            <Link href="/packages/baru"><Button>Paket baru</Button></Link>
+            <Link href="/packages/baru">
+              <Button>Paket baru</Button>
+            </Link>
           ) : null
         }
       />
       <DataTable
-        rows={rows}
-        viewHref={(r) => `/packages/${r.id}`}
         onDelete={session.role === "agent" ? undefined : deletePackage}
         filters={[{ key: "status", label: "Status", options: PACKAGE_STATUS.map((s) => ({ value: s.key, label: s.label })) }]}
         columns={[
           { key: "code", header: "Kode" },
-          { key: "name", header: "Paket", render: (r) => <span className="font-medium">{r.name}</span> },
-          { key: "departureDate", header: "Berangkat", render: (r) => formatDate(r.departureDate) },
-          { key: "price", header: "Harga", align: "right", render: (r) => formatRp(r.price) },
-          { key: "quota", header: "Seat", render: (r) => `${r.bookedSeats}/${r.quota}` },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+          { key: "name", header: "Paket" },
+          { key: "departureDate", header: "Berangkat" },
+          { key: "price", header: "Harga", align: "right" },
+          { key: "quota", header: "Seat" },
+          { key: "status", header: "Status" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/packages/${r.id}`,
+          filter: { status: r.status },
+          search: `${r.code} ${r.name}`,
+          cells: {
+            code: r.code,
+            name: <span className="font-medium">{r.name}</span>,
+            departureDate: formatDate(r.departureDate),
+            price: formatRp(r.price),
+            quota: `${r.bookedSeats}/${r.quota}`,
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+          },
+        }))}
       />
     </div>
   );

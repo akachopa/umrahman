@@ -31,12 +31,10 @@ export default async function BookingsPage() {
         }
       />
       <DataTable
-        rows={rows}
         emptyTitle="Belum ada booking"
         emptyHint="Konversi lead yang tertarik menjadi booking."
         emptyActionHref="/sales/leads"
         emptyActionLabel="Buka Leads"
-        viewHref={(r) => `/sales/bookings/${r.id}`}
         filters={[
           {
             key: "paymentStatus",
@@ -49,18 +47,29 @@ export default async function BookingsPage() {
           },
         ]}
         columns={[
-          { key: "bookingCode", header: "Booking ID", render: (r) => <span className="font-medium">{r.bookingCode}</span> },
-          { key: "jamaah", header: "Jamaah", render: (r) => r.jamaah.fullName },
-          { key: "package", header: "Paket", render: (r) => r.package.name },
-          { key: "agent", header: "Agen", render: (r) => r.agent?.name ?? "—" },
-          { key: "price", header: "Harga", align: "right", render: (r) => formatRp(r.price - r.discount) },
-          {
-            key: "paymentStatus",
-            header: "Bayar",
-            render: (r) => <Badge tone={statusTone(r.paymentStatus)}>{r.paymentStatus}</Badge>,
-          },
-          { key: "bookingDate", header: "Tanggal", render: (r) => formatDate(r.bookingDate) },
+          { key: "bookingCode", header: "Booking ID" },
+          { key: "jamaah", header: "Jamaah" },
+          { key: "package", header: "Paket" },
+          { key: "agent", header: "Agen" },
+          { key: "price", header: "Harga", align: "right" },
+          { key: "paymentStatus", header: "Bayar" },
+          { key: "bookingDate", header: "Tanggal" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/sales/bookings/${r.id}`,
+          filter: { paymentStatus: r.paymentStatus },
+          search: `${r.bookingCode} ${r.jamaah.fullName} ${r.package.name}`,
+          cells: {
+            bookingCode: <span className="font-medium">{r.bookingCode}</span>,
+            jamaah: r.jamaah.fullName,
+            package: r.package.name,
+            agent: r.agent?.name ?? "—",
+            price: formatRp(r.price - r.discount),
+            paymentStatus: <Badge tone={statusTone(r.paymentStatus)}>{r.paymentStatus}</Badge>,
+            bookingDate: formatDate(r.bookingDate),
+          },
+        }))}
       />
     </div>
   );

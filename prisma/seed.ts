@@ -702,7 +702,7 @@ async function main() {
       if (method === "cash_agent") {
         const age = i % 5;
         const collectedAt = daysAgo(age === 0 ? 5 : age === 1 ? 4 : age);
-        const stillHold = i % 3 !== 0;
+        const stillHold = true;
         await prisma.agentCollection.create({
           data: {
             id: `col_${i + 1}`,
@@ -775,18 +775,10 @@ async function main() {
           amount: Math.round(info.amount / 2),
           bank: "BSI",
           depositedAt: daysAgo(1),
-          status: d % 4 === 0 ? "verified" : "pending",
-          verifiedBy: d % 4 === 0 ? "Dewi Finance" : null,
-          verifiedAt: d % 4 === 0 ? daysAgo(0) : null,
+          status: "pending",
           notes: "Setoran sebagian koleksi jamaah",
         },
       });
-      if (dep.status === "verified") {
-        await prisma.agentCollection.update({
-          where: { id: info.ids[0] },
-          data: { status: "deposited", depositId: dep.id },
-        });
-      }
     }
     d++;
   }

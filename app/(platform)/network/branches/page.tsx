@@ -30,19 +30,33 @@ export default async function BranchesPage() {
         }
       />
       <DataTable
-        rows={rows}
-        viewHref={(r) => `/network/branches/${r.id}`}
         onDelete={deleteBranch}
         columns={[
           { key: "code", header: "Kode" },
-          { key: "name", header: "Nama", render: (r) => <span className="font-medium">{r.name}</span> },
+          { key: "name", header: "Nama" },
           { key: "city", header: "Kota" },
-          { key: "manager", header: "Manager", render: (r) => r.manager?.name ?? "—" },
-          { key: "agents", header: "Agen", render: (r) => r._count.agents },
-          { key: "leads", header: "Leads", render: (r) => r._count.leads },
-          { key: "bookings", header: "Sales", render: (r) => r._count.bookings },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+          { key: "manager", header: "Manager" },
+          { key: "agents", header: "Agen" },
+          { key: "leads", header: "Leads" },
+          { key: "bookings", header: "Sales" },
+          { key: "status", header: "Status" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/network/branches/${r.id}`,
+          filter: { status: r.status },
+          search: `${r.code} ${r.name} ${r.city ?? ""}`,
+          cells: {
+            code: r.code,
+            name: <span className="font-medium">{r.name}</span>,
+            city: r.city ?? "—",
+            manager: r.manager?.name ?? "—",
+            agents: r._count.agents,
+            leads: r._count.leads,
+            bookings: r._count.bookings,
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+          },
+        }))}
       />
     </div>
   );

@@ -22,19 +22,33 @@ export default async function InvoicesPage() {
     <div>
       <PageHeader title="Invoice" subtitle="Setiap pembayaran terhubung ke invoice." />
       <DataTable
-        rows={rows}
-        viewHref={(r) => `/finance/invoices/${r.id}`}
         filters={[{ key: "status", label: "Status", options: INVOICE_STATUS.map((s) => ({ value: s.key, label: s.label })) }]}
         columns={[
-          { key: "invoiceNo", header: "Invoice", render: (r) => <span className="font-medium">{r.invoiceNo}</span> },
-          { key: "customer", header: "Jamaah", render: (r) => r.booking.jamaah.fullName },
-          { key: "package", header: "Paket", render: (r) => r.booking.package.name },
-          { key: "agent", header: "Agen", render: (r) => r.booking.agent?.name ?? "—" },
-          { key: "total", header: "Total", align: "right", render: (r) => formatRp(r.total) },
-          { key: "paidAmount", header: "Dibayar", align: "right", render: (r) => formatRp(r.paidAmount) },
-          { key: "dueDate", header: "Jatuh tempo", render: (r) => formatDate(r.dueDate) },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+          { key: "invoiceNo", header: "Invoice" },
+          { key: "customer", header: "Jamaah" },
+          { key: "package", header: "Paket" },
+          { key: "agent", header: "Agen" },
+          { key: "total", header: "Total", align: "right" },
+          { key: "paidAmount", header: "Dibayar", align: "right" },
+          { key: "dueDate", header: "Jatuh tempo" },
+          { key: "status", header: "Status" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/finance/invoices/${r.id}`,
+          filter: { status: r.status },
+          search: `${r.invoiceNo} ${r.booking.jamaah.fullName}`,
+          cells: {
+            invoiceNo: <span className="font-medium">{r.invoiceNo}</span>,
+            customer: r.booking.jamaah.fullName,
+            package: r.booking.package.name,
+            agent: r.booking.agent?.name ?? "—",
+            total: formatRp(r.total),
+            paidAmount: formatRp(r.paidAmount),
+            dueDate: formatDate(r.dueDate),
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+          },
+        }))}
       />
     </div>
   );

@@ -20,20 +20,31 @@ export default async function JamaahPage() {
     <div>
       <PageHeader title="Jamaah" subtitle="Data jamaah setelah booking." />
       <DataTable
-        rows={rows}
         emptyTitle="Belum ada jamaah"
         emptyHint="Jamaah muncul setelah lead dikonversi menjadi booking."
         emptyActionHref="/sales/leads"
         emptyActionLabel="Buka Leads"
-        viewHref={(r) => `/sales/jamaah/${r.id}`}
         columns={[
-          { key: "fullName", header: "Nama", render: (r) => <span className="font-medium">{r.fullName}</span> },
+          { key: "fullName", header: "Nama" },
           { key: "phone", header: "HP" },
           { key: "city", header: "Kota" },
-          { key: "agent", header: "Agen", render: (r) => r.agent?.name ?? "—" },
-          { key: "package", header: "Paket", render: (r) => r.bookings[0]?.package.name ?? "—" },
-          { key: "createdAt", header: "Terdaftar", render: (r) => formatDate(r.createdAt) },
+          { key: "agent", header: "Agen" },
+          { key: "package", header: "Paket" },
+          { key: "createdAt", header: "Terdaftar" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/sales/jamaah/${r.id}`,
+          search: `${r.fullName} ${r.phone ?? ""} ${r.city ?? ""}`,
+          cells: {
+            fullName: <span className="font-medium">{r.fullName}</span>,
+            phone: r.phone ?? "—",
+            city: r.city ?? "—",
+            agent: r.agent?.name ?? "—",
+            package: r.bookings[0]?.package.name ?? "—",
+            createdAt: formatDate(r.createdAt),
+          },
+        }))}
       />
     </div>
   );

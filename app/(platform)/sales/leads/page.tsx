@@ -35,7 +35,6 @@ export default async function LeadsPage() {
         }
       />
       <DataTable
-        rows={rows}
         searchPlaceholder="Cari nama, HP, kota…"
         emptyTitle="Belum ada lead"
         emptyHint="Mulai bangun pipeline dengan menambahkan lead pertama."
@@ -44,22 +43,33 @@ export default async function LeadsPage() {
         filters={[
           { key: "status", label: "Status", options: PIPELINE.map((p) => ({ value: p.key, label: p.label })) },
         ]}
-        viewHref={(r) => `/sales/leads/${r.id}`}
         onDelete={deleteLead}
         columns={[
-          { key: "name", header: "Nama", render: (r) => <span className="font-medium">{r.name}</span> },
+          { key: "name", header: "Nama" },
           { key: "phone", header: "HP" },
           { key: "city", header: "Kota" },
-          { key: "agent", header: "Agen", render: (r) => r.agent?.name ?? "—" },
-          { key: "package", header: "Minat", render: (r) => r.package?.name ?? "—" },
-          { key: "source", header: "Sumber", render: (r) => r.source?.name ?? "—" },
-          {
-            key: "status",
-            header: "Status",
-            render: (r) => <Badge tone={statusTone(r.status)}>{label(r.status)}</Badge>,
-          },
-          { key: "createdAt", header: "Masuk", render: (r) => formatDate(r.createdAt) },
+          { key: "agent", header: "Agen" },
+          { key: "package", header: "Minat" },
+          { key: "source", header: "Sumber" },
+          { key: "status", header: "Status" },
+          { key: "createdAt", header: "Masuk" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/sales/leads/${r.id}`,
+          filter: { status: r.status },
+          search: `${r.name} ${r.phone} ${r.city ?? ""} ${r.agent?.name ?? ""}`,
+          cells: {
+            name: <span className="font-medium">{r.name}</span>,
+            phone: r.phone,
+            city: r.city ?? "—",
+            agent: r.agent?.name ?? "—",
+            package: r.package?.name ?? "—",
+            source: r.source?.name ?? "—",
+            status: <Badge tone={statusTone(r.status)}>{label(r.status)}</Badge>,
+            createdAt: formatDate(r.createdAt),
+          },
+        }))}
       />
     </div>
   );

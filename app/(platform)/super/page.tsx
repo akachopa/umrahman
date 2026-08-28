@@ -20,21 +20,41 @@ export default async function SuperPage() {
     <div>
       <PageHeader title="Platform overview" subtitle="Kelola tenant, paket langganan, dan limit." />
       <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <Card><p className="text-xs text-muted">Tenant</p><p className="mt-1 text-3xl font-semibold">{tenants.length}</p></Card>
-        <Card><p className="text-xs text-muted">Users</p><p className="mt-1 text-3xl font-semibold">{users}</p></Card>
-        <Card><p className="text-xs text-muted">Agen (semua tenant)</p><p className="mt-1 text-3xl font-semibold">{tenants.reduce((s, t) => s + t._count.agents, 0)}</p></Card>
+        <Card>
+          <p className="text-xs text-muted">Tenant</p>
+          <p className="mt-1 text-3xl font-semibold">{tenants.length}</p>
+        </Card>
+        <Card>
+          <p className="text-xs text-muted">Users</p>
+          <p className="mt-1 text-3xl font-semibold">{users}</p>
+        </Card>
+        <Card>
+          <p className="text-xs text-muted">Agen (semua tenant)</p>
+          <p className="mt-1 text-3xl font-semibold">{tenants.reduce((s, t) => s + t._count.agents, 0)}</p>
+        </Card>
       </div>
       <DataTable
-        rows={tenants}
-        viewHref={(r) => `/super/tenants/${r.id}`}
         columns={[
-          { key: "name", header: "Travel", render: (r) => <span className="font-medium">{r.name}</span> },
+          { key: "name", header: "Travel" },
           { key: "plan", header: "Paket" },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-          { key: "branches", header: "Cabang", render: (r) => `${r._count.branches}/${r.maxBranches}` },
-          { key: "agents", header: "Agen", render: (r) => `${r._count.agents}/${r.maxAgents}` },
-          { key: "createdAt", header: "Sejak", render: (r) => formatDate(r.createdAt) },
+          { key: "status", header: "Status" },
+          { key: "branches", header: "Cabang" },
+          { key: "agents", header: "Agen" },
+          { key: "createdAt", header: "Sejak" },
         ]}
+        rows={tenants.map((r) => ({
+          id: r.id,
+          href: `/super/tenants/${r.id}`,
+          search: r.name,
+          cells: {
+            name: <span className="font-medium">{r.name}</span>,
+            plan: r.plan,
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+            branches: `${r._count.branches}/${r.maxBranches}`,
+            agents: `${r._count.agents}/${r.maxAgents}`,
+            createdAt: formatDate(r.createdAt),
+          },
+        }))}
       />
     </div>
   );

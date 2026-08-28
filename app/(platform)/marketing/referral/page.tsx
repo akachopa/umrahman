@@ -16,14 +16,24 @@ export default async function ReferralPage() {
     <div>
       <PageHeader title="Referral" subtitle="Setiap klik tertaut ke agen pemilik tautan." />
       <DataTable
-        rows={rows}
         columns={[
-          { key: "code", header: "Kode", render: (r) => <span className="font-medium">/r/{r.code}</span> },
-          { key: "agent", header: "Agen", render: (r) => r.agent.name },
+          { key: "code", header: "Kode" },
+          { key: "agent", header: "Agen" },
           { key: "clicks", header: "Klik" },
           { key: "visitors", header: "Visitor" },
-          { key: "visits", header: "Visit log", render: (r) => r._count.visits },
+          { key: "visits", header: "Visit log" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          search: `${r.code} ${r.agent.name}`,
+          cells: {
+            code: <span className="font-medium">/r/{r.code}</span>,
+            agent: r.agent.name,
+            clicks: r.clicks,
+            visitors: r.visitors,
+            visits: r._count.visits,
+          },
+        }))}
       />
     </div>
   );

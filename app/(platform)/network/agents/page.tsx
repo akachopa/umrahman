@@ -34,8 +34,6 @@ export default async function AgentsPage() {
         }
       />
       <DataTable
-        rows={rows}
-        viewHref={(r) => `/network/agents/${r.id}`}
         onDelete={session.role === "agent" ? undefined : deleteAgent}
         filters={[
           { key: "status", label: "Status", options: AGENT_STATUS.map((s) => ({ value: s.key, label: s.label })) },
@@ -43,14 +41,30 @@ export default async function AgentsPage() {
         ]}
         columns={[
           { key: "agentCode", header: "ID" },
-          { key: "name", header: "Agen", render: (r) => <span className="font-medium">{r.name}</span> },
-          { key: "branch", header: "Cabang", render: (r) => r.branch?.name ?? "Pusat" },
+          { key: "name", header: "Agen" },
+          { key: "branch", header: "Cabang" },
           { key: "city", header: "Kota" },
-          { key: "tier", header: "Tier", render: (r) => <Badge tone="gold">{r.tier}</Badge> },
-          { key: "leads", header: "Leads", render: (r) => r._count.leads },
-          { key: "jamaah", header: "Jamaah", render: (r) => r._count.bookings },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+          { key: "tier", header: "Tier" },
+          { key: "leads", header: "Leads" },
+          { key: "jamaah", header: "Jamaah" },
+          { key: "status", header: "Status" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          href: `/network/agents/${r.id}`,
+          filter: { status: r.status, tier: r.tier },
+          search: `${r.agentCode} ${r.name} ${r.city ?? ""} ${r.branch?.name ?? ""}`,
+          cells: {
+            agentCode: r.agentCode,
+            name: <span className="font-medium">{r.name}</span>,
+            branch: r.branch?.name ?? "Pusat",
+            city: r.city ?? "—",
+            tier: <Badge tone="gold">{r.tier}</Badge>,
+            leads: r._count.leads,
+            jamaah: r._count.bookings,
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+          },
+        }))}
       />
     </div>
   );

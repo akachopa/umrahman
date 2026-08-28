@@ -24,14 +24,24 @@ export default async function CollectionsPage() {
     <div>
       <PageHeader title="Koleksi tunai agen" subtitle="Uang jamaah yang diterima agen." />
       <DataTable
-        rows={rows}
         columns={[
-          { key: "agent", header: "Agen", render: (r) => r.agent.name },
-          { key: "amount", header: "Nominal", align: "right", render: (r) => formatRp(r.amount) },
-          { key: "collectedAt", header: "Tanggal", render: (r) => formatDate(r.collectedAt) },
-          { key: "status", header: "Status", render: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+          { key: "agent", header: "Agen" },
+          { key: "amount", header: "Nominal", align: "right" },
+          { key: "collectedAt", header: "Tanggal" },
+          { key: "status", header: "Status" },
           { key: "notes", header: "Catatan" },
         ]}
+        rows={rows.map((r) => ({
+          id: r.id,
+          search: r.agent.name,
+          cells: {
+            agent: r.agent.name,
+            amount: formatRp(r.amount),
+            collectedAt: formatDate(r.collectedAt),
+            status: <Badge tone={statusTone(r.status)}>{r.status}</Badge>,
+            notes: r.notes ?? "—",
+          },
+        }))}
       />
     </div>
   );
